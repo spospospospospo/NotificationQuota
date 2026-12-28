@@ -27,29 +27,27 @@ jobs:
       - name: Check Java source files
         run: |
           find app/src/main/java -type f -name "*.java" -print
-          echo "-----"
 
-      - name: Build debug APK
-        run: gradle clean assembleDebug --info
+      - name: Build Debug APK
+        run: gradle clean assembleDebug
 
-      - name: Inspect APK
+      - name: Build Release APK
+        run: gradle assembleRelease
+
+      - name: Inspect Release APK
         run: |
-          ls -lh app/build/outputs/apk/debug/
-          unzip -l app/build/outputs/apk/debug/app-debug.apk
-
-      - name: Verify APK classes
-        run: |
+          ls -lh app/build/outputs/apk/release/
           APK_ANALYZER=$(find "$ANDROID_HOME" -type f -name apkanalyzer | head -n 1)
-          echo "APK Analyzer: $APK_ANALYZER"
-          "$APK_ANALYZER" dex packages app/build/outputs/apk/debug/app-debug.apk
+          "$APK_ANALYZER" dex packages app/build/outputs/apk/release/app-release-unsigned.apk
 
-      - name: Verify APK manifest
-        run: |
-          APK_ANALYZER=$(find "$ANDROID_HOME" -type f -name apkanalyzer | head -n 1)
-          "$APK_ANALYZER" manifest print app/build/outputs/apk/debug/app-debug.apk
-
-      - name: Upload APK
+      - name: Upload Debug APK
         uses: actions/upload-artifact@v4
         with:
           name: NotificationQuota-debug
           path: app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload Release APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: NotificationQuota-release
+          path: app/build/outputs/apk/release/app-release-unsigned.apk
