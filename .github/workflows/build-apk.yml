@@ -8,6 +8,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -23,8 +24,13 @@ jobs:
         with:
           gradle-version: '8.9'
 
+      - name: Check Java source files
+        run: |
+          find app/src/main/java -type f -name "*.java" -print
+          echo "-----"
+
       - name: Build debug APK
-        run: gradle assembleDebug
+        run: gradle clean assembleDebug --info
 
       - name: Inspect APK
         run: |
